@@ -22,6 +22,21 @@ class Settings(BaseSettings):
     ollama_password: str | None = None
     ollama_model: str = "llama3.1:8b"
 
+    # --- RAG / retrieval ---
+    embedding_model_id: str = "nomic-embed-text"
+    embedding_dim: int = 768  # nomic-embed-text; change if you swap models
+
+    # Local embedded Qdrant (a folder, no server). On Windows/Docker, set
+    # QDRANT_URL instead and it will connect to the Qdrant service.
+    qdrant_path: str = str(Path(__file__).resolve().parents[4] / "data" / "qdrant")
+    qdrant_url: str | None = None
+    qdrant_collection: str = "code_chunks"
+
+    # Retrieval knobs (spec section 20: enforce retrieval limits).
+    retrieval_top_k: int = 8
+    require_code_citations: bool = True
+    allow_uncited_code_answers: bool = False
+
 
 @lru_cache
 def get_settings() -> Settings:

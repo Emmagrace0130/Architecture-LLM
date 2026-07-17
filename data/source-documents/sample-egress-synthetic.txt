@@ -1,0 +1,28 @@
+SYNTHETIC SAMPLE — NOT ACTUAL CODE TEXT. For pipeline testing only.
+Paraphrased, fabricated provisions loosely modeled on egress topics.
+
+1006 Number of Exits and Exit Access Doorways
+Each room and space in a building shall be provided with exits or exit access
+doorways in a number sufficient for the occupant load, as determined by the
+provisions of this synthetic section.
+
+1006.2 Egress Based on Occupant Load
+Spaces shall be provided with the minimum number of exits based on the
+calculated occupant load. Where the occupant load or the common path of egress
+travel exceeds the limits below, two exits shall be required.
+
+1006.2.1 Two Exits Required
+Two exits or exit access doorways shall be provided from any space in which the
+occupant load is 50 or more, or where the common path of egress travel exceeds
+75 feet. This threshold applies to business occupancies unless modified by a
+local amendment. See Section 1005 for egress width and Section 1006.3 for
+spaces with one exit.
+
+1006.3 Single Exit Spaces
+A single exit is permitted from a space where the occupant load is less than 50
+and the common path of egress travel does not exceed the applicable limit.
+
+1005 Means of Egress Sizing
+The required capacity of means of egress components shall not be less than that
+determined by multiplying the occupant load by the egress width factor for the
+component, and shall not be reduced along the path of egress travel.

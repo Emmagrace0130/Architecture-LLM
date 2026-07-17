@@ -7,14 +7,17 @@ for the full design.
 
 ## Status
 
-Phase 1 (Foundation) scaffold. Working right now:
+Phases 1–2 working. Right now:
 
-- **FastAPI backend** (`apps/api`) — health endpoints + a chat endpoint that
-  talks to a **remote Ollama server** (no local LLM container needed).
-- **React + Vite frontend** (`apps/web`) — a minimal chat page wired to the API.
+- **FastAPI backend** (`apps/api`) — health, chat, and a full **RAG code-research
+  pipeline** (ingest → embed → retrieve → cited answer), all against a **remote
+  Ollama server** (no local LLM container needed).
+- **React + Vite frontend** (`apps/web`) — a Code Research page with a source
+  drawer showing retrieved passages, plus a plain chat page.
+- **Embedded Qdrant** — vector store runs as a local on-disk folder, no server
+  or Docker needed for dev. Embeddings come from Ollama (`nomic-embed-text`).
 - **Docker Compose** (`docker-compose.yml`) — scaffolded for the eventual
-  Windows/Docker machine (Postgres, Qdrant, Neo4j, Redis, MinIO). Not needed
-  for day-to-day dev yet.
+  Windows/Docker machine (Postgres, Qdrant, Neo4j, Redis, MinIO).
 - **Revit add-in** (`apps/revit-addin`) — C# skeleton. **Windows + Revit only**,
   builds nothing until you're on Windows. See its own README.
 
@@ -52,6 +55,30 @@ Sanity-check the LLM connection:
 ```bash
 curl http://localhost:8000/healthz/llm
 ```
+
+## RAG code research (Phase 2)
+
+Ingest a code document, then ask grounded, cited questions.
+
+```bash
+# 1. Ingest a document (txt or pdf) — run from the repo root
+apps/api/.venv/bin/python scripts/ingest_codes.py \
+  data/source-documents/sample-egress-synthetic.txt \
+  --document-id sample-egress-synthetic \
+  --code-family IBC --code-edition 2021 --jurisdiction Tennessee
+
+# 2. Ask a cited question
+curl -s -X POST http://localhost:8000/api/v1/code/answer \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"When are two exits required?","jurisdiction":"Tennessee"}'
+```
+
+Or use the **Code Research** tab in the web UI. A bundled synthetic sample
+document lives in `data/source-documents/` (fabricated text — real code
+editions must be licensed before ingesting; see spec section 10).
+
+Key endpoints: `POST /api/v1/code/search` (retrieval only),
+`POST /api/v1/code/answer` (cited answer), `POST /api/v1/admin/documents/ingest-text`.
 
 ## Layout
 

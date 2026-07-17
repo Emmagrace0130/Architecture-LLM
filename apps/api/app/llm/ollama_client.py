@@ -17,6 +17,14 @@ class OllamaClient:
             timeout=httpx.Timeout(connect=10.0, read=120.0, write=10.0, pool=10.0),
         )
         self.default_model = settings.ollama_model
+        self.embedding_model = settings.embedding_model_id
+
+    async def embed(self, inputs: list[str], model: str | None = None) -> list[list[float]]:
+        """Return one embedding vector per input string."""
+        payload = {"model": model or self.embedding_model, "input": inputs}
+        resp = await self._client.post("/api/embed", json=payload)
+        resp.raise_for_status()
+        return resp.json()["embeddings"]
 
     async def list_models(self) -> list[str]:
         resp = await self._client.get("/api/tags")

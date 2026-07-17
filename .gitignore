@@ -29,6 +29,7 @@ obj/
 data/processed/
 data/models/
 data/projects/
+data/qdrant/
 
 # OS
 .DS_Store
