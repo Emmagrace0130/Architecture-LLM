@@ -5,8 +5,13 @@ from typing import Annotated
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-# apps/api/app/core/config.py -> repo root is four levels up
-_REPO_ROOT_ENV = Path(__file__).resolve().parents[4] / ".env"
+_here = Path(__file__).resolve()
+# In the source tree apps/api/app/core/config.py -> repo root is parents[4].
+# In the Docker image the code lives at /app/app/core/config.py (only 4 parents),
+# so fall back to the app root; DATABASE_URL / QDRANT_PATH come from env there.
+_REPO_ROOT = _here.parents[4] if len(_here.parents) > 4 else _here.parents[2]
+_DATA_DIR = _REPO_ROOT / "data"
+_REPO_ROOT_ENV = _REPO_ROOT / ".env"
 
 
 class Settings(BaseSettings):
@@ -41,7 +46,7 @@ class Settings(BaseSettings):
 
     # Local embedded Qdrant (a folder, no server). On Windows/Docker, set
     # QDRANT_URL instead and it will connect to the Qdrant service.
-    qdrant_path: str = str(Path(__file__).resolve().parents[4] / "data" / "qdrant")
+    qdrant_path: str = str(_DATA_DIR / "qdrant")
     qdrant_url: str | None = None
     qdrant_collection: str = "code_chunks"
 
@@ -54,9 +59,8 @@ class Settings(BaseSettings):
     # SQLite locally (absolute path so API and CLI agree, like qdrant_path).
     # On Windows/Docker set DATABASE_URL to a Postgres async URL, e.g.
     # postgresql+asyncpg://user:pass@postgres:5432/architecture_ai
-    database_url: str = (
-        "sqlite+aiosqlite:///"
-        + str(Path(__file__).resolve().parents[4] / "data" / "architecture_ai.db")
+    database_url: str = "sqlite+aiosqlite:///" + str(
+        _DATA_DIR / "architecture_ai.db"
     )
 
     # --- Auth ---
