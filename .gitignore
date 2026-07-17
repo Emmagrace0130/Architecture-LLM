@@ -30,6 +30,9 @@ data/processed/
 data/models/
 data/projects/
 data/qdrant/
+*.db
+*.db-shm
+*.db-wal
 
 # OS
 .DS_Store

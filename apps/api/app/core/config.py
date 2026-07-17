@@ -37,6 +37,15 @@ class Settings(BaseSettings):
     require_code_citations: bool = True
     allow_uncited_code_answers: bool = False
 
+    # --- Database ---
+    # SQLite locally (absolute path so API and CLI agree, like qdrant_path).
+    # On Windows/Docker set DATABASE_URL to a Postgres async URL, e.g.
+    # postgresql+asyncpg://user:pass@postgres:5432/architecture_ai
+    database_url: str = (
+        "sqlite+aiosqlite:///"
+        + str(Path(__file__).resolve().parents[4] / "data" / "architecture_ai.db")
+    )
+
 
 @lru_cache
 def get_settings() -> Settings:

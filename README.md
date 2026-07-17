@@ -17,6 +17,10 @@ Phases 1–2, 4–5 working. Right now:
   Ollama server** (no local LLM container needed).
 - **React + Vite frontend** (`apps/web`) — Code Research (with a source drawer),
   Floor Plan (staged brief → program → schematic), and a plain chat page.
+- **Project persistence** — create projects and save their generated artifacts
+  (program, layout, compliance) to a local **SQLite** database via SQLAlchemy;
+  the Projects tab lists/opens/deletes them and the Floor Plan tab saves into
+  the active project. Swaps to Postgres by changing `DATABASE_URL`.
 - **Embedded Qdrant** — vector store runs as a local on-disk folder, no server
   or Docker needed for dev. Embeddings come from Ollama (`nomic-embed-text`).
 - **Docker Compose** (`docker-compose.yml`) — scaffolded for the eventual
@@ -44,6 +48,13 @@ cp .env.example .env
 ```
 
 `.env` is gitignored — never commit it.
+
+The relational database defaults to a local SQLite file at
+`data/architecture_ai.db` (created automatically on first API startup). To use
+Postgres later, set `DATABASE_URL` to an async URL, e.g.
+`postgresql+asyncpg://user:pass@postgres:5432/architecture_ai`, and `pip install
+asyncpg`. Schema is created with `create_all` for now; Alembic migrations come
+with the Postgres move.
 
 ## Run (two terminals)
 

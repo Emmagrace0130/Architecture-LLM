@@ -7,19 +7,56 @@ import type {
   SpaceProgram,
 } from "../types/floorplan";
 import type { ComplianceReport } from "../types/compliance";
+import type {
+  Project,
+  ProjectArtifact,
+  ProjectCreate,
+  ProjectDetail,
+} from "../types/project";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+async function request<T>(path: string, method: string, body?: unknown): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!res.ok) {
     throw new Error(`${path} failed: ${res.status} ${await res.text()}`);
   }
-  return res.json();
+  return res.status === 204 ? (undefined as T) : res.json();
+}
+
+function postJson<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(path, "POST", body);
+}
+
+// --- Projects ---
+
+export function listProjects(): Promise<Project[]> {
+  return request("/api/v1/projects", "GET");
+}
+
+export function getProject(id: string): Promise<ProjectDetail> {
+  return request(`/api/v1/projects/${id}`, "GET");
+}
+
+export function createProject(data: ProjectCreate): Promise<Project> {
+  return request("/api/v1/projects", "POST", data);
+}
+
+export function deleteProject(id: string): Promise<void> {
+  return request(`/api/v1/projects/${id}`, "DELETE");
+}
+
+export function saveArtifact(
+  projectId: string,
+  kind: string,
+  data: unknown,
+  note?: string,
+): Promise<ProjectArtifact> {
+  return request(`/api/v1/projects/${projectId}/artifacts`, "POST", { kind, data, note });
 }
 
 export function generateProgram(brief: ProjectBrief): Promise<SpaceProgram> {

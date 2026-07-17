@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   evaluateCompliance,
   generateAdjacency,
   generateLayout,
   generateProgram,
+  saveArtifact,
 } from "../../api/client";
 import type {
   LayoutResponse,
@@ -11,6 +12,7 @@ import type {
   SpaceProgram,
 } from "../../types/floorplan";
 import type { ComplianceReport } from "../../types/compliance";
+import { useActiveProject } from "../../stores/activeProject";
 import { ComplianceReportView } from "./ComplianceReportView";
 
 const DEFAULT_BRIEF: ProjectBrief = {
@@ -33,9 +35,38 @@ export function FloorPlanPage() {
   const [compliance, setCompliance] = useState<ComplianceReport | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+
+  const activeProject = useActiveProject((s) => s.project);
+
+  // Prefill the brief from the active project when it changes.
+  useEffect(() => {
+    if (!activeProject) return;
+    setBrief((b) => ({
+      ...b,
+      project_name: activeProject.name,
+      jurisdiction: activeProject.jurisdiction ?? b.jurisdiction,
+      building_type: activeProject.building_type ?? b.building_type,
+      stories: activeProject.stories ?? b.stories,
+      target_area_sf: activeProject.target_area_sf ?? b.target_area_sf,
+    }));
+  }, [activeProject]);
 
   function set<K extends keyof ProjectBrief>(key: K, value: ProjectBrief[K]) {
     setBrief((b) => ({ ...b, [key]: value }));
+  }
+
+  async function saveToProject() {
+    if (!activeProject) return;
+    setError(null);
+    try {
+      if (program) await saveArtifact(activeProject.id, "program", program);
+      if (layout) await saveArtifact(activeProject.id, "layout", layout.geometry);
+      if (compliance) await saveArtifact(activeProject.id, "compliance", compliance);
+      setSaved(`Saved to “${activeProject.name}” at ${new Date().toLocaleTimeString()}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
   }
 
   async function runProgram() {
@@ -73,6 +104,26 @@ export function FloorPlanPage() {
   return (
     <div style={{ maxWidth: 1000, margin: "1.5rem auto", padding: "0 16px", fontFamily: "sans-serif" }}>
       <h1>Floor-Plan Generator</h1>
+
+      <div style={{ marginBottom: 12, fontSize: 14 }}>
+        {activeProject ? (
+          <span>
+            Active project: <strong>{activeProject.name}</strong>{" "}
+            <button
+              onClick={saveToProject}
+              disabled={!program && !layout}
+              style={{ marginLeft: 8 }}
+            >
+              Save results to project
+            </button>
+            {saved && <span style={{ color: "#137333", marginLeft: 8 }}>{saved}</span>}
+          </span>
+        ) : (
+          <span style={{ color: "#888" }}>
+            No active project — set one in the Projects tab to save results.
+          </span>
+        )}
+      </div>
 
       {/* Stage 1: Brief */}
       <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16 }}>
