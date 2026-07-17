@@ -40,3 +40,6 @@ Thumbs.db
 
 # Editors
 .idea/
+
+# TLS certs — never commit
+infrastructure/certs/*.pem

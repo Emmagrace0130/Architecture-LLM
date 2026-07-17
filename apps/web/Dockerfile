@@ -4,12 +4,14 @@ COPY package*.json ./
 RUN npm install
 COPY . .
 
-# The browser (not the Docker network) calls this URL, so it must be reachable
-# from the host - typically the api service's published port.
-ARG VITE_API_BASE_URL=http://localhost:8000
+# Empty base URL => the browser calls the API on the same origin (e.g. /api/...),
+# which the nginx config below proxies to the api service. Override at build
+# time only if you serve the API from a different host.
+ARG VITE_API_BASE_URL=""
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 RUN npm run build
 
 FROM nginx:alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80

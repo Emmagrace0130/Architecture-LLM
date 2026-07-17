@@ -1,0 +1,6 @@
+# Keep the dev .env (VITE_API_BASE_URL=localhost) out of the image so the
+# Dockerfile's build arg / ENV controls the API base URL (same-origin in prod).
+.env
+.env.*
+node_modules
+dist

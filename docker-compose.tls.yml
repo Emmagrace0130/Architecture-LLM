@@ -1,0 +1,13 @@
+# HTTPS override. Use together with the base file:
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build
+#
+# Requires a cert + key at infrastructure/certs/{fullchain,privkey}.pem.
+# See the README "Deploying with HTTPS" section for getting certs.
+services:
+  web:
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infrastructure/nginx/web-tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infrastructure/certs:/etc/nginx/certs:ro

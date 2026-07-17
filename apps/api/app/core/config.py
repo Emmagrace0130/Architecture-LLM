@@ -1,7 +1,9 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # apps/api/app/core/config.py -> repo root is four levels up
 _REPO_ROOT_ENV = Path(__file__).resolve().parents[4] / ".env"
@@ -15,7 +17,18 @@ class Settings(BaseSettings):
     app_env: str = "development"
     app_secret_key: str = "change-me"
 
-    cors_origins: list[str] = ["http://localhost:5173"]
+    # Cross-origin browser origins allowed to call the API. Not needed when the
+    # frontend is served same-origin behind the reverse proxy (production). In
+    # .env, set a comma-separated list, e.g.
+    # CORS_ORIGINS=https://arch.example.edu,https://www.arch.example.edu
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_cors(cls, value):
+        if isinstance(value, str):
+            return [v.strip() for v in value.split(",") if v.strip()]
+        return value
 
     ollama_base_url: str
     ollama_username: str | None = None

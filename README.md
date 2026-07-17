@@ -173,7 +173,52 @@ data/           source documents, processed artifacts (gitignored)
 scripts/        ingestion & eval scripts (empty until Phase 2)
 ```
 
+## Deploying (private website for a trusted group)
+
+The stack is built to run behind a **single public entry point**: an nginx
+container serves the built frontend and proxies `/api` to the internal FastAPI
+backend, so the browser only ever talks to one origin (no CORS to configure).
+The backend uses SQLite + embedded Qdrant on a persistent volume and talks to
+the remote Ollama server — no database containers required.
+
+Requires Docker + Docker Compose on the host (Linux or the Windows machine).
+
+```bash
+cp .env.example .env            # fill in OLLAMA_*, AUTH_* (see Login above)
+docker compose up -d --build    # serves on http://<host>/  (port 80)
+```
+
+Everyone signs in with the seed account (or one you add via
+`scripts/create_user.py`). The API port is not published to the host — it's
+reachable only through the web proxy.
+
+### Deploying with HTTPS
+
+Put real TLS certs at `infrastructure/certs/fullchain.pem` and `privkey.pem`
+(gitignored), then bring the stack up with the TLS override:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build
+# now on https://<host>/ , with http:// redirected to https://
+```
+
+Getting certs — easiest options:
+- **Let's Encrypt / certbot** on the host, then copy `fullchain.pem` +
+  `privkey.pem` into `infrastructure/certs/`.
+- **Cloudflare Tunnel** or a managed TLS proxy (e.g. Caddy) in front — then you
+  can skip the TLS override and just run the plain `docker compose up`.
+- **Self-signed** for testing:
+  `openssl req -x509 -newkey rsa:2048 -nodes -keyout infrastructure/certs/privkey.pem -out infrastructure/certs/fullchain.pem -days 365 -subj "/CN=localhost"`
+
+### Before exposing it publicly
+
+- Use a strong seed password (not the demo one) — change with `create_user.py`.
+- Set a random `AUTH_SECRET_KEY` (rotating it logs everyone out).
+- Confirm you're allowed to route this traffic to the Ollama server, since all
+  users share that one connection.
+- There is no rate limiting yet; keep it to the trusted group.
+
 ## Next phases
 
-Phase 2 (RAG) adds document ingestion, Qdrant retrieval, and citations. See
-spec section 24 for the milestone breakdown.
+Phase 3 (GraphRAG/Neo4j) and the Revit add-in are the main items gated on the
+Windows/Docker move. See the build spec (`markdown/`) for the full roadmap.

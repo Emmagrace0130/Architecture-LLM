@@ -1,86 +1,67 @@
-# Docker Compose stack — set up for the Windows/GPU machine.
-# Not required for day-to-day dev right now: the LLM lives on a remote Ollama
-# server (see .env), so the api service just needs network access to it.
-# Bring this up once Docker Desktop + WSL2 are installed on Windows.
+# Deployable stack for the current app: a single public web entry that serves
+# the built SPA and proxies /api to the internal FastAPI backend. The LLM lives
+# on the remote Ollama server (see .env), and the backend uses SQLite + embedded
+# Qdrant on a persistent volume — so this stack needs no database containers yet.
+#
+#   docker compose up -d --build      # http://<host>/  (port 80)
+#
+# For HTTPS, add the override:  docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
+# The optional database services (for GraphRAG / scale-out) are at the bottom.
 services:
   web:
     build:
       context: ./apps/web
+      # Empty => browser calls /api on the same origin, proxied by nginx.
       args:
-        VITE_API_BASE_URL: http://localhost:8000
+        VITE_API_BASE_URL: ""
     ports:
-      - "3000:80"
+      - "80:80"
     depends_on:
       - api
+    restart: unless-stopped
 
   api:
     build: ./apps/api
-    ports:
-      - "8000:8000"
+    # Not published to the host — only the web proxy reaches it on the network.
+    expose:
+      - "8000"
     env_file:
       - .env
-    depends_on:
-      - postgres
-      - qdrant
-      - neo4j
-
-  postgres:
-    image: pgvector/pgvector:pg16
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-architecture_ai}
-      POSTGRES_USER: ${POSTGRES_USER:-architecture_ai}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Persist SQLite + embedded Qdrant on the named volume mounted at /data.
+      DATABASE_URL: sqlite+aiosqlite:////data/architecture_ai.db
+      QDRANT_PATH: /data/qdrant
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - api_data:/data
+    restart: unless-stopped
 
-  qdrant:
-    image: qdrant/qdrant:v1.12.4
-    ports:
-      - "6333:6333"
-    volumes:
-      - qdrant_data:/qdrant/storage
-
-  neo4j:
-    image: neo4j:5.24
-    environment:
-      NEO4J_AUTH: ${NEO4J_AUTH:?set NEO4J_AUTH in .env, e.g. neo4j/change-me}
-    ports:
-      - "7474:7474"
-      - "7687:7687"
-    volumes:
-      - neo4j_data:/data
-
-  redis:
-    image: redis:7-alpine
-    volumes:
-      - redis_data:/data
-
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-architecture_ai}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-    volumes:
-      - minio_data:/data
-
-  # worker:
-  #   Uncomment once apps/worker has ingestion tasks (Phase 2 - RAG pipeline).
-  #   build: ./apps/worker
-  #   env_file:
-  #     - .env
-  #   depends_on:
-  #     - redis
-  #     - postgres
-  #     - qdrant
-  #     - neo4j
+  # --- Optional services, enable when you adopt them ---
+  # postgres: set DATABASE_URL=postgresql+asyncpg://architecture_ai:${POSTGRES_PASSWORD}@postgres:5432/architecture_ai
+  #   image: pgvector/pgvector:pg16
+  #   environment:
+  #     POSTGRES_DB: architecture_ai
+  #     POSTGRES_USER: architecture_ai
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   restart: unless-stopped
+  #
+  # qdrant: set QDRANT_URL=http://qdrant:6333 (replaces embedded QDRANT_PATH)
+  #   image: qdrant/qdrant:v1.12.4
+  #   volumes:
+  #     - qdrant_data:/qdrant/storage
+  #   restart: unless-stopped
+  #
+  # neo4j: for GraphRAG (Phase 3)
+  #   image: neo4j:5.24
+  #   environment:
+  #     NEO4J_AUTH: ${NEO4J_AUTH:?set in .env}
+  #   volumes:
+  #     - neo4j_data:/data
+  #   restart: unless-stopped
 
 volumes:
-  postgres_data:
-  qdrant_data:
-  neo4j_data:
-  redis_data:
-  minio_data:
+  api_data:
+  # postgres_data:
+  # qdrant_data:
+  # neo4j_data:
