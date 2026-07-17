@@ -6,6 +6,7 @@ import type {
   ProjectBrief,
   SpaceProgram,
 } from "../types/floorplan";
+import type { ComplianceReport } from "../types/compliance";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 
@@ -42,6 +43,14 @@ export function generateLayout(
     adjacency,
     aspect_ratio: aspectRatio,
   });
+}
+
+export function evaluateCompliance(
+  brief: ProjectBrief,
+  program: SpaceProgram,
+  geometry: unknown,
+): Promise<ComplianceReport> {
+  return postJson("/api/v1/compliance/evaluate", { brief, program, geometry });
 }
 
 export async function askCodeQuestion(

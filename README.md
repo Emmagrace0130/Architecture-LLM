@@ -7,12 +7,14 @@ for the full design.
 
 ## Status
 
-Phases 1–2 + 4 working. Right now:
+Phases 1–2, 4–5 working. Right now:
 
 - **FastAPI backend** (`apps/api`) — health, chat, a full **RAG code-research
-  pipeline** (ingest → embed → retrieve → cited answer), and a **floor-plan
+  pipeline** (ingest → embed → retrieve → cited answer), a **floor-plan
   generator** (brief → space program → adjacency → deterministic layout → SVG),
-  all against a **remote Ollama server** (no local LLM container needed).
+  and a **deterministic compliance engine** (occupant load, egress exit counts,
+  plumbing fixtures, accessibility, corridor width), all against a **remote
+  Ollama server** (no local LLM container needed).
 - **React + Vite frontend** (`apps/web`) — Code Research (with a source drawer),
   Floor Plan (staged brief → program → schematic), and a plain chat page.
 - **Embedded Qdrant** — vector store runs as a local on-disk folder, no server
@@ -99,6 +101,25 @@ The LLM only proposes program/constraints; a deterministic geometry engine
 solves the actual layout (spec section 12). Rooms never overlap and total area
 matches the footprint exactly; the validator flags rooms that violate min
 widths or become slivers.
+
+## Compliance engine (Phase 5)
+
+Deterministic code calculations — no LLM involved. The Floor Plan tab runs this
+automatically after solving a layout, or call it directly:
+
+- `POST /api/v1/compliance/evaluate` — full report from a brief + program
+  (+ optional geometry): occupant load, minimum exits, plumbing fixtures,
+  accessibility, and corridor clear width.
+- `POST /api/v1/compliance/occupant-load` — occupant load from area + factor.
+- `POST /api/v1/compliance/plumbing-fixtures` — required fixtures from occupant
+  load + occupancy group.
+
+Every finding carries a traceable code reference and the report lists what was
+**not** evaluated (travel distance, exit remoteness, door clearances — these
+need door/exit placement the schematic doesn't yet model). The factors in
+`app/compliance/factors.py` are configurable defaults modeled on IBC-family
+values; findings are advisory, not an authoritative code review. Confirm
+against the code edition adopted by the jurisdiction.
 
 ## Layout
 

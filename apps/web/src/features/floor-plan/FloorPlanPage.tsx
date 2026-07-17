@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  evaluateCompliance,
   generateAdjacency,
   generateLayout,
   generateProgram,
@@ -9,6 +10,8 @@ import type {
   ProjectBrief,
   SpaceProgram,
 } from "../../types/floorplan";
+import type { ComplianceReport } from "../../types/compliance";
+import { ComplianceReportView } from "./ComplianceReportView";
 
 const DEFAULT_BRIEF: ProjectBrief = {
   project_name: "Community Clinic",
@@ -27,6 +30,7 @@ export function FloorPlanPage() {
   const [brief, setBrief] = useState<ProjectBrief>(DEFAULT_BRIEF);
   const [program, setProgram] = useState<SpaceProgram | null>(null);
   const [layout, setLayout] = useState<LayoutResponse | null>(null);
+  const [compliance, setCompliance] = useState<ComplianceReport | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,6 +42,7 @@ export function FloorPlanPage() {
     setBusy("Generating space program…");
     setError(null);
     setLayout(null);
+    setCompliance(null);
     try {
       setProgram(await generateProgram(brief));
     } catch (e) {
@@ -51,9 +56,13 @@ export function FloorPlanPage() {
     if (!program) return;
     setBusy("Solving layout…");
     setError(null);
+    setCompliance(null);
     try {
       const adjacency = await generateAdjacency(brief, program).catch(() => null);
-      setLayout(await generateLayout(program, adjacency));
+      const result = await generateLayout(program, adjacency);
+      setLayout(result);
+      setBusy("Checking compliance…");
+      setCompliance(await evaluateCompliance(brief, program, result.geometry));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -143,6 +152,14 @@ export function FloorPlanPage() {
               ))}
             </ul>
           )}
+        </section>
+      )}
+
+      {/* Stage 4: Compliance */}
+      {compliance && (
+        <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginTop: 16 }}>
+          <h3 style={{ marginTop: 0 }}>4. Compliance Report</h3>
+          <ComplianceReportView report={compliance} />
         </section>
       )}
     </div>
