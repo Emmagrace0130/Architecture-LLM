@@ -31,12 +31,24 @@ class OllamaClient:
         resp.raise_for_status()
         return [m["name"] for m in resp.json().get("models", [])]
 
-    async def chat(self, messages: list[dict], model: str | None = None) -> str:
-        payload = {
+    async def chat(
+        self,
+        messages: list[dict],
+        model: str | None = None,
+        *,
+        json_format: bool = False,
+        temperature: float | None = None,
+    ) -> str:
+        payload: dict = {
             "model": model or self.default_model,
             "messages": messages,
             "stream": False,
         }
+        if json_format:
+            # Ollama constrains output to valid JSON when format="json".
+            payload["format"] = "json"
+        if temperature is not None:
+            payload["options"] = {"temperature": temperature}
         resp = await self._client.post("/api/chat", json=payload)
         resp.raise_for_status()
         return resp.json()["message"]["content"]

@@ -7,19 +7,24 @@ for the full design.
 
 ## Status
 
-Phases 1–2 working. Right now:
+Phases 1–2 + 4 working. Right now:
 
-- **FastAPI backend** (`apps/api`) — health, chat, and a full **RAG code-research
-  pipeline** (ingest → embed → retrieve → cited answer), all against a **remote
-  Ollama server** (no local LLM container needed).
-- **React + Vite frontend** (`apps/web`) — a Code Research page with a source
-  drawer showing retrieved passages, plus a plain chat page.
+- **FastAPI backend** (`apps/api`) — health, chat, a full **RAG code-research
+  pipeline** (ingest → embed → retrieve → cited answer), and a **floor-plan
+  generator** (brief → space program → adjacency → deterministic layout → SVG),
+  all against a **remote Ollama server** (no local LLM container needed).
+- **React + Vite frontend** (`apps/web`) — Code Research (with a source drawer),
+  Floor Plan (staged brief → program → schematic), and a plain chat page.
 - **Embedded Qdrant** — vector store runs as a local on-disk folder, no server
   or Docker needed for dev. Embeddings come from Ollama (`nomic-embed-text`).
 - **Docker Compose** (`docker-compose.yml`) — scaffolded for the eventual
   Windows/Docker machine (Postgres, Qdrant, Neo4j, Redis, MinIO).
 - **Revit add-in** (`apps/revit-addin`) — C# skeleton. **Windows + Revit only**,
   builds nothing until you're on Windows. See its own README.
+
+Not yet built: Phase 3 (GraphRAG/Neo4j — needs Docker), Phase 5 (full
+compliance engine), project persistence (Postgres). Floor-plan generation is
+currently **stateless** — the brief is posted per request, not saved.
 
 ## Prerequisites
 
@@ -79,6 +84,21 @@ editions must be licensed before ingesting; see spec section 10).
 
 Key endpoints: `POST /api/v1/code/search` (retrieval only),
 `POST /api/v1/code/answer` (cited answer), `POST /api/v1/admin/documents/ingest-text`.
+
+## Floor-plan generation (Phase 4)
+
+Use the **Floor Plan** tab, or the API directly:
+
+- `POST /api/v1/floorplan/program/generate` — LLM turns a project brief into a
+  space program (rooms, areas, min widths, departments).
+- `POST /api/v1/floorplan/adjacency/generate` — LLM proposes an adjacency graph.
+- `POST /api/v1/floorplan/layout/generate` — **deterministic** solver packs the
+  rooms into a footprint (squarified treemap), validates geometry, returns SVG.
+
+The LLM only proposes program/constraints; a deterministic geometry engine
+solves the actual layout (spec section 12). Rooms never overlap and total area
+matches the footprint exactly; the validator flags rooms that violate min
+widths or become slivers.
 
 ## Layout
 

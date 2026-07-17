@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { ChatPage } from "./features/chat/ChatPage";
 import { CodeResearchPage } from "./features/code-search/CodeResearchPage";
+import { FloorPlanPage } from "./features/floor-plan/FloorPlanPage";
 
-type Tab = "code" | "chat";
+type Tab = "code" | "floorplan" | "chat";
 
 function App() {
   const [tab, setTab] = useState<Tab>("code");
@@ -13,11 +14,16 @@ function App() {
         <button onClick={() => setTab("code")} disabled={tab === "code"}>
           Code Research
         </button>
+        <button onClick={() => setTab("floorplan")} disabled={tab === "floorplan"}>
+          Floor Plan
+        </button>
         <button onClick={() => setTab("chat")} disabled={tab === "chat"}>
           Chat
         </button>
       </nav>
-      {tab === "code" ? <CodeResearchPage /> : <ChatPage />}
+      {tab === "code" && <CodeResearchPage />}
+      {tab === "floorplan" && <FloorPlanPage />}
+      {tab === "chat" && <ChatPage />}
     </div>
   );
 }

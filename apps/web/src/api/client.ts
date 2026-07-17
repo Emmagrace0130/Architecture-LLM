@@ -1,7 +1,48 @@
 import type { ChatMessage, ChatResponse } from "../types/chat";
 import type { CodeAnswerResponse } from "../types/code";
+import type {
+  AdjacencyGraph,
+  LayoutResponse,
+  ProjectBrief,
+  SpaceProgram,
+} from "../types/floorplan";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
+
+async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    throw new Error(`${path} failed: ${res.status} ${await res.text()}`);
+  }
+  return res.json();
+}
+
+export function generateProgram(brief: ProjectBrief): Promise<SpaceProgram> {
+  return postJson("/api/v1/floorplan/program/generate", { brief });
+}
+
+export function generateAdjacency(
+  brief: ProjectBrief,
+  program: SpaceProgram,
+): Promise<AdjacencyGraph> {
+  return postJson("/api/v1/floorplan/adjacency/generate", { brief, program });
+}
+
+export function generateLayout(
+  program: SpaceProgram,
+  adjacency: AdjacencyGraph | null,
+  aspectRatio = 1.5,
+): Promise<LayoutResponse> {
+  return postJson("/api/v1/floorplan/layout/generate", {
+    program,
+    adjacency,
+    aspect_ratio: aspectRatio,
+  });
+}
 
 export async function askCodeQuestion(
   query: string,

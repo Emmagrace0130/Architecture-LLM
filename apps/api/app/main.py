@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import admin, chat, code, health
+from app.api.routes import admin, chat, code, floorplan, health
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -20,3 +20,4 @@ app.include_router(health.router)
 app.include_router(chat.router)
 app.include_router(code.router)
 app.include_router(admin.router)
+app.include_router(floorplan.router)
