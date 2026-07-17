@@ -1,0 +1,37 @@
+import httpx
+
+from app.core.config import Settings
+
+
+class OllamaClient:
+    """Thin client for a remote Ollama server, optionally behind HTTP basic auth."""
+
+    def __init__(self, settings: Settings):
+        auth = None
+        if settings.ollama_username and settings.ollama_password:
+            auth = (settings.ollama_username, settings.ollama_password)
+
+        self._client = httpx.AsyncClient(
+            base_url=settings.ollama_base_url,
+            auth=auth,
+            timeout=httpx.Timeout(connect=10.0, read=120.0, write=10.0, pool=10.0),
+        )
+        self.default_model = settings.ollama_model
+
+    async def list_models(self) -> list[str]:
+        resp = await self._client.get("/api/tags")
+        resp.raise_for_status()
+        return [m["name"] for m in resp.json().get("models", [])]
+
+    async def chat(self, messages: list[dict], model: str | None = None) -> str:
+        payload = {
+            "model": model or self.default_model,
+            "messages": messages,
+            "stream": False,
+        }
+        resp = await self._client.post("/api/chat", json=payload)
+        resp.raise_for_status()
+        return resp.json()["message"]["content"]
+
+    async def aclose(self) -> None:
+        await self._client.aclose()

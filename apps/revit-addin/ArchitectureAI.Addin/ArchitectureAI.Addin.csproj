@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Windows + Revit only - will not build on macOS/Linux or without Revit installed.
+
+    Revit 2025+ targets net8.0-windows. If you're targeting Revit 2024 or
+    earlier, change TargetFramework to net48 instead.
+
+    RevitAPI.dll / RevitAPIUI.dll ship with Revit itself (not on NuGet).
+    Set the RevitVersion property below to match your install, e.g. "2025",
+    or override at build time: dotnet build -p:RevitVersion=2025
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RevitVersion Condition="'$(RevitVersion)' == ''">2025</RevitVersion>
+    <RevitInstallPath>C:\Program Files\Autodesk\Revit $(RevitVersion)</RevitInstallPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="RevitAPI">
+      <HintPath>$(RevitInstallPath)\RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(RevitInstallPath)\RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ArchitectureAI.Core\ArchitectureAI.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="ArchitectureAI.addin">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

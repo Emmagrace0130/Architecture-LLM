@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- AddInId below is a placeholder - generate a real GUID (e.g. `[guid]::NewGuid()`
+     in PowerShell) before installing this for real. -->
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Architecture AI</Name>
+    <Assembly>ArchitectureAI.Addin.dll</Assembly>
+    <AddInId>2f1a9c1e-6b3e-4b7a-9b8b-000000000001</AddInId>
+    <FullClassName>ArchitectureAI.Addin.ExternalApplication</FullClassName>
+    <VendorId>ARCHAI</VendorId>
+    <VendorDescription>Architecture AI</VendorDescription>
+  </AddIn>
+</RevitAddIns>
