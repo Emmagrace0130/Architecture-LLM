@@ -13,15 +13,26 @@ import type {
   ProjectCreate,
   ProjectDetail,
 } from "../types/project";
+import { clearAuth, getToken } from "../stores/auth";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 
 async function request<T>(path: string, method: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const token = getToken();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method,
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (res.status === 401) {
+    // Token missing/expired — drop it so the app returns to the login screen.
+    clearAuth();
+    throw new Error("Session expired — please log in again.");
+  }
   if (!res.ok) {
     throw new Error(`${path} failed: ${res.status} ${await res.text()}`);
   }
@@ -30,6 +41,21 @@ async function request<T>(path: string, method: string, body?: unknown): Promise
 
 function postJson<T>(path: string, body: unknown): Promise<T> {
   return request<T>(path, "POST", body);
+}
+
+// --- Auth ---
+
+export async function login(email: string, password: string): Promise<string> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) {
+    if (res.status === 401) throw new Error("Incorrect email or password.");
+    throw new Error(`Login failed: ${res.status}`);
+  }
+  return (await res.json()).access_token;
 }
 
 // --- Projects ---
@@ -90,43 +116,21 @@ export function evaluateCompliance(
   return postJson("/api/v1/compliance/evaluate", { brief, program, geometry });
 }
 
-export async function askCodeQuestion(
+export function askCodeQuestion(
   query: string,
   opts: { jurisdiction?: string; codeFamily?: string } = {},
 ): Promise<CodeAnswerResponse> {
-  const res = await fetch(`${API_BASE_URL}/api/v1/code/answer`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query,
-      jurisdiction: opts.jurisdiction || null,
-      code_family: opts.codeFamily || null,
-    }),
+  return postJson("/api/v1/code/answer", {
+    query,
+    jurisdiction: opts.jurisdiction || null,
+    code_family: opts.codeFamily || null,
   });
-  if (!res.ok) {
-    throw new Error(`Code answer failed: ${res.status} ${await res.text()}`);
-  }
-  return res.json();
 }
 
-export async function sendChatQuery(messages: ChatMessage[]): Promise<ChatResponse> {
-  const res = await fetch(`${API_BASE_URL}/api/v1/chat/query`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages }),
-  });
-
-  if (!res.ok) {
-    throw new Error(`Chat request failed: ${res.status} ${await res.text()}`);
-  }
-
-  return res.json();
+export function sendChatQuery(messages: ChatMessage[]): Promise<ChatResponse> {
+  return postJson("/api/v1/chat/query", { messages });
 }
 
-export async function fetchLlmHealth(): Promise<Record<string, unknown>> {
-  const res = await fetch(`${API_BASE_URL}/healthz/llm`);
-  if (!res.ok) {
-    throw new Error(`Health check failed: ${res.status}`);
-  }
-  return res.json();
+export function fetchLlmHealth(): Promise<Record<string, unknown>> {
+  return request("/healthz/llm", "GET");
 }

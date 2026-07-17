@@ -7,7 +7,14 @@ for the full design.
 
 ## Status
 
-Phases 1–2, 4–5 working. Right now:
+Phases 1–2, 4–5 working, behind a login. Right now:
+
+- **Authentication** — the whole app is login-gated. Every API route except
+  health checks and login requires a JWT; the web app shows a login screen
+  until you sign in. Passwords are stored as bcrypt hashes (never plaintext),
+  and the seed account is created from `.env` on first startup. Add more users
+  with `scripts/create_user.py`.
+
 
 - **FastAPI backend** (`apps/api`) — health, chat, a full **RAG code-research
   pipeline** (ingest → embed → retrieve → cited answer), a **floor-plan
@@ -73,6 +80,26 @@ Sanity-check the LLM connection:
 ```bash
 curl http://localhost:8000/healthz/llm
 ```
+
+## Login
+
+Set the seed account in `.env` (see `.env.example`):
+
+```dotenv
+AUTH_SECRET_KEY=<python -c "import secrets; print(secrets.token_urlsafe(48))">
+AUTH_BOOTSTRAP_EMAIL=you@example.com
+AUTH_BOOTSTRAP_PASSWORD=change-me
+```
+
+It's created on first API startup (the DB stores only a bcrypt hash). Open the
+web app and sign in. To add another trusted person:
+
+```bash
+apps/api/.venv/bin/python scripts/create_user.py friend@example.com
+```
+
+To change the seed password, edit `.env` and delete that `users` row (or the
+sqlite DB) so it re-seeds, or just run `create_user.py` with the same email.
 
 ## RAG code research (Phase 2)
 

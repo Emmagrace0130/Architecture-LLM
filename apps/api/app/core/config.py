@@ -46,6 +46,15 @@ class Settings(BaseSettings):
         + str(Path(__file__).resolve().parents[4] / "data" / "architecture_ai.db")
     )
 
+    # --- Auth ---
+    # Signs JWTs. MUST be set to a strong random value in .env for any non-local
+    # deployment; the default here is only a dev fallback.
+    auth_secret_key: str = "dev-insecure-change-me"
+    auth_token_expire_minutes: int = 60 * 24 * 7  # 7 days (small trusted group)
+    # Seed account created on first startup if it does not already exist.
+    auth_bootstrap_email: str | None = None
+    auth_bootstrap_password: str | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

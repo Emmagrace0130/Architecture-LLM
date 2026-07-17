@@ -1,10 +1,12 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.deps import require_user
 from app.api.routes import (
     admin,
+    auth,
     chat,
     code,
     compliance,
@@ -13,7 +15,8 @@ from app.api.routes import (
     projects,
 )
 from app.core.config import get_settings
-from app.db.session import init_db
+from app.db.session import get_sessionmaker, init_db
+from app.services.auth import bootstrap_user
 
 settings = get_settings()
 
@@ -21,6 +24,13 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_db()
+    if settings.auth_bootstrap_email and settings.auth_bootstrap_password:
+        async with get_sessionmaker()() as session:
+            await bootstrap_user(
+                session,
+                settings.auth_bootstrap_email,
+                settings.auth_bootstrap_password,
+            )
     yield
 
 
@@ -34,10 +44,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Open: health checks and login.
 app.include_router(health.router)
-app.include_router(chat.router)
-app.include_router(code.router)
-app.include_router(admin.router)
-app.include_router(floorplan.router)
-app.include_router(compliance.router)
-app.include_router(projects.router)
+app.include_router(auth.router)
+
+# Everything else requires a valid token.
+protected = [Depends(require_user)]
+app.include_router(chat.router, dependencies=protected)
+app.include_router(code.router, dependencies=protected)
+app.include_router(admin.router, dependencies=protected)
+app.include_router(floorplan.router, dependencies=protected)
+app.include_router(compliance.router, dependencies=protected)
+app.include_router(projects.router, dependencies=protected)
