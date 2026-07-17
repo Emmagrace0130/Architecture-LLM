@@ -1,0 +1,33 @@
+# Run from prebuilt Docker Hub images instead of building locally.
+# Use this on the deploy host (e.g. Windows) so you don't need the source to
+# build — just this file and a .env:
+#
+#   docker compose -f docker-compose.hub.yml pull
+#   docker compose -f docker-compose.hub.yml up -d
+#
+# Images are multi-arch (linux/amd64 + linux/arm64). For HTTPS, also pass the
+# TLS override:  -f docker-compose.hub.yml -f docker-compose.tls.yml
+services:
+  web:
+    image: emmagrace0130/architecture-llm-web:latest
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  api:
+    image: emmagrace0130/architecture-llm-api:latest
+    expose:
+      - "8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:////data/architecture_ai.db
+      QDRANT_PATH: /data/qdrant
+    volumes:
+      - api_data:/data
+    restart: unless-stopped
+
+volumes:
+  api_data:

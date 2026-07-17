@@ -188,6 +188,21 @@ cp .env.example .env            # fill in OLLAMA_*, AUTH_* (see Login above)
 docker compose up -d --build    # serves on http://<host>/  (port 80)
 ```
 
+### Or run from prebuilt images (no source build)
+
+Multi-arch images (`linux/amd64` + `linux/arm64`) are published to Docker Hub:
+`emmagrace0130/architecture-llm-api` and `-web`. On the deploy host you only
+need `docker-compose.hub.yml` and a `.env`:
+
+```bash
+docker compose -f docker-compose.hub.yml pull
+docker compose -f docker-compose.hub.yml up -d      # http://<host>/
+```
+
+To publish new versions of the images from source, use `docker buildx` with
+`--platform linux/amd64,linux/arm64 --push` against `./apps/api` and `./apps/web`
+(build the web image with `--build-arg VITE_API_BASE_URL=""`).
+
 Everyone signs in with the seed account (or one you add via
 `scripts/create_user.py`). The API port is not published to the host — it's
 reachable only through the web proxy.
