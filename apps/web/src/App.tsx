@@ -21,22 +21,27 @@ function App() {
   }
 
   return (
-    <div style={{ fontFamily: "sans-serif" }}>
-      <nav style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 24px", borderBottom: "1px solid #ddd" }}>
-        <button onClick={() => setTab("projects")} disabled={tab === "projects"}>Projects</button>
-        <button onClick={() => setTab("code")} disabled={tab === "code"}>Code Research</button>
-        <button onClick={() => setTab("floorplan")} disabled={tab === "floorplan"}>Floor Plan</button>
-        <button onClick={() => setTab("chat")} disabled={tab === "chat"}>Chat</button>
-        <span style={{ marginLeft: "auto", fontSize: 13, color: "#555" }}>
-          {activeProject ? `Active: ${activeProject.name}` : "No active project"}
-        </span>
-        <span style={{ fontSize: 13, color: "#888", marginLeft: 12 }}>{email}</span>
-        <button onClick={logout} style={{ marginLeft: 8 }}>Log out</button>
+    <div className="app-shell">
+      <nav className="app-nav">
+        <span className="app-brand">Architecture AI</span>
+        <div className="app-tabs">
+          <button className="app-tab" onClick={() => setTab("projects")} disabled={tab === "projects"}>Projects</button>
+          <button className="app-tab" onClick={() => setTab("code")} disabled={tab === "code"}>Code Research</button>
+          <button className="app-tab" onClick={() => setTab("floorplan")} disabled={tab === "floorplan"}>Floor Plan</button>
+          <button className="app-tab" onClick={() => setTab("chat")} disabled={tab === "chat"}>Chat</button>
+        </div>
+        <div className="app-meta">
+          <span>{activeProject ? `Active: ${activeProject.name}` : "No active project"}</span>
+          <span>{email}</span>
+          <button className="btn btn-ghost btn-sm" onClick={logout}>Log out</button>
+        </div>
       </nav>
-      {tab === "projects" && <ProjectsPage />}
-      {tab === "code" && <CodeResearchPage />}
-      {tab === "floorplan" && <FloorPlanPage />}
-      {tab === "chat" && <ChatPage />}
+      <main className="app-main">
+        {tab === "projects" && <ProjectsPage />}
+        {tab === "code" && <CodeResearchPage />}
+        {tab === "floorplan" && <FloorPlanPage />}
+        {tab === "chat" && <ChatPage />}
+      </main>
     </div>
   );
 }

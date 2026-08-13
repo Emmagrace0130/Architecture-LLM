@@ -102,80 +102,80 @@ export function FloorPlanPage() {
   }
 
   return (
-    <div style={{ maxWidth: 1000, margin: "1.5rem auto", padding: "0 16px", fontFamily: "sans-serif" }}>
+    <div className="page">
       <h1>Floor-Plan Generator</h1>
 
-      <div style={{ marginBottom: 12, fontSize: 14 }}>
+      <div className="text-sm" style={{ marginBottom: 16 }}>
         {activeProject ? (
-          <span>
-            Active project: <strong>{activeProject.name}</strong>{" "}
+          <span className="row">
+            Active project: <strong>{activeProject.name}</strong>
             <button
+              className="btn btn-sm"
               onClick={saveToProject}
               disabled={!program && !layout}
-              style={{ marginLeft: 8 }}
             >
               Save results to project
             </button>
-            {saved && <span style={{ color: "#137333", marginLeft: 8 }}>{saved}</span>}
+            {saved && <span style={{ color: "var(--success)" }}>{saved}</span>}
           </span>
         ) : (
-          <span style={{ color: "#888" }}>
+          <span className="text-muted">
             No active project — set one in the Projects tab to save results.
           </span>
         )}
       </div>
 
       {/* Stage 1: Brief */}
-      <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>1. Project Brief</h3>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-          <label>Project name
-            <input value={brief.project_name} onChange={(e) => set("project_name", e.target.value)} style={inp} />
+      <section className="card">
+        <h3>1. Project Brief</h3>
+        <div className="grid-2">
+          <label className="field">Project name
+            <input className="input" value={brief.project_name} onChange={(e) => set("project_name", e.target.value)} />
           </label>
-          <label>Building type
-            <input value={brief.building_type} onChange={(e) => set("building_type", e.target.value)} style={inp} />
+          <label className="field">Building type
+            <input className="input" value={brief.building_type} onChange={(e) => set("building_type", e.target.value)} />
           </label>
-          <label>Jurisdiction
-            <input value={brief.jurisdiction ?? ""} onChange={(e) => set("jurisdiction", e.target.value)} style={inp} />
+          <label className="field">Jurisdiction
+            <input className="input" value={brief.jurisdiction ?? ""} onChange={(e) => set("jurisdiction", e.target.value)} />
           </label>
-          <label>Target area (sf)
-            <input type="number" value={brief.target_area_sf} onChange={(e) => set("target_area_sf", Number(e.target.value))} style={inp} />
+          <label className="field">Target area (sf)
+            <input className="input" type="number" value={brief.target_area_sf} onChange={(e) => set("target_area_sf", Number(e.target.value))} />
           </label>
-          <label>Stories
-            <input type="number" value={brief.stories} onChange={(e) => set("stories", Number(e.target.value))} style={inp} />
+          <label className="field">Stories
+            <input className="input" type="number" value={brief.stories} onChange={(e) => set("stories", Number(e.target.value))} />
           </label>
-          <label>Construction type
-            <input value={brief.construction_type_candidate ?? ""} onChange={(e) => set("construction_type_candidate", e.target.value)} style={inp} />
+          <label className="field">Construction type
+            <input className="input" value={brief.construction_type_candidate ?? ""} onChange={(e) => set("construction_type_candidate", e.target.value)} />
           </label>
         </div>
-        <button onClick={runProgram} disabled={!!busy} style={{ marginTop: 12 }}>
+        <button className="btn btn-primary" onClick={runProgram} disabled={!!busy} style={{ marginTop: 12 }}>
           Generate space program
         </button>
       </section>
 
-      {busy && <p><em>{busy}</em></p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {busy && <p className="text-muted" style={{ marginTop: 12 }}><em>{busy}</em></p>}
+      {error && <p className="banner banner-danger" style={{ marginTop: 12 }}>{error}</p>}
 
       {/* Stage 2: Program */}
       {program && (
-        <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginTop: 16 }}>
-          <h3 style={{ marginTop: 0 }}>2. Space Program ({program.spaces.length} spaces)</h3>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+        <section className="card">
+          <h3>2. Space Program ({program.spaces.length} spaces)</h3>
+          <table className="table">
             <thead>
-              <tr style={{ textAlign: "left", borderBottom: "1px solid #ccc" }}>
+              <tr>
                 <th>Space</th><th>Count</th><th>Area (sf)</th><th>Min width</th><th>Dept</th>
               </tr>
             </thead>
             <tbody>
               {program.spaces.map((s) => (
-                <tr key={s.id} style={{ borderBottom: "1px solid #f0f0f0" }}>
+                <tr key={s.id}>
                   <td>{s.name}</td><td>{s.count}</td><td>{s.target_area_sf}</td>
                   <td>{s.min_width_ft ?? "—"}</td><td>{s.department ?? "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <button onClick={runLayout} disabled={!!busy} style={{ marginTop: 12 }}>
+          <button className="btn btn-primary" onClick={runLayout} disabled={!!busy} style={{ marginTop: 12 }}>
             Solve layout
           </button>
         </section>
@@ -183,21 +183,21 @@ export function FloorPlanPage() {
 
       {/* Stage 3: Layout */}
       {layout && (
-        <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginTop: 16 }}>
-          <h3 style={{ marginTop: 0 }}>3. Schematic Layout</h3>
-          <p style={{ fontSize: 14, color: "#555" }}>
+        <section className="card">
+          <h3>3. Schematic Layout</h3>
+          <p className="text-muted text-sm">
             Total {layout.validation.total_area_sf} sf ·{" "}
             {layout.validation.ok ? "no blocking errors" : "has errors"} ·{" "}
             {layout.validation.warnings.length} warnings
           </p>
           <div
-            style={{ overflowX: "auto", border: "1px solid #eee", borderRadius: 6 }}
+            style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", marginTop: 8 }}
             dangerouslySetInnerHTML={{ __html: layout.svg }}
           />
           {layout.validation.warnings.length > 0 && (
-            <ul style={{ fontSize: 13 }}>
+            <ul className="list-plain text-sm" style={{ marginTop: 8 }}>
               {layout.validation.warnings.map((w, i) => (
-                <li key={i} style={{ color: w.severity === "warning" ? "#a60" : "#666" }}>
+                <li key={i} style={{ color: w.severity === "warning" ? "var(--warning)" : "var(--text-muted)" }}>
                   [{w.check}] {w.message}
                 </li>
               ))}
@@ -208,13 +208,11 @@ export function FloorPlanPage() {
 
       {/* Stage 4: Compliance */}
       {compliance && (
-        <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginTop: 16 }}>
-          <h3 style={{ marginTop: 0 }}>4. Compliance Report</h3>
+        <section className="card">
+          <h3>4. Compliance Report</h3>
           <ComplianceReportView report={compliance} />
         </section>
       )}
     </div>
   );
 }
-
-const inp: React.CSSProperties = { display: "block", width: "100%", padding: 6, marginTop: 2 };

@@ -25,57 +25,59 @@ export function CodeResearchPage() {
   }
 
   return (
-    <div style={{ display: "flex", gap: 16, maxWidth: 1100, margin: "2rem auto", fontFamily: "sans-serif" }}>
-      <div style={{ flex: 1 }}>
+    <div className="page-split">
+      <div className="page-main">
         <h1>Code Research</h1>
-        <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+        <div className="row" style={{ marginBottom: 8 }}>
           <input
+            className="input"
             value={jurisdiction}
             onChange={(e) => setJurisdiction(e.target.value)}
             placeholder="Jurisdiction (e.g. Tennessee)"
-            style={{ width: 220, padding: 8 }}
+            style={{ width: 220 }}
           />
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="row">
           <input
+            className="input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAsk()}
             placeholder="Ask a building-code question…"
-            style={{ flex: 1, padding: 8 }}
           />
-          <button onClick={handleAsk} disabled={loading}>
+          <button className="btn btn-primary" onClick={handleAsk} disabled={loading}>
             {loading ? "…" : "Ask"}
           </button>
         </div>
 
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        {error && <p className="banner banner-danger" style={{ marginTop: 12 }}>{error}</p>}
 
         {result && (
           <div style={{ marginTop: 16 }}>
-            <div style={{ border: "1px solid #ccc", borderRadius: 8, padding: 16, whiteSpace: "pre-wrap" }}>
+            <div className="card" style={{ whiteSpace: "pre-wrap" }}>
               {result.answer}
             </div>
 
             {result.missing_information.length > 0 && (
-              <p style={{ color: "#a60" }}>
+              <p className="banner banner-warning" style={{ marginTop: 12 }}>
                 Missing: {result.missing_information.join("; ")}
               </p>
             )}
 
-            <h3>Sources ({result.passages.length})</h3>
-            <ul style={{ listStyle: "none", padding: 0 }}>
+            <h3 style={{ marginTop: 16 }}>Sources ({result.passages.length})</h3>
+            <ul className="list-plain stack">
               {result.passages.map((p, i) => (
-                <li key={i} style={{ marginBottom: 6 }}>
+                <li key={i}>
                   <button
                     onClick={() => setDrawer(p)}
-                    style={{ textAlign: "left", cursor: "pointer", width: "100%", padding: 8 }}
+                    className="card"
+                    style={{ textAlign: "left", cursor: "pointer", width: "100%" }}
                   >
                     <strong>
                       {p.chunk.code_family} {p.chunk.code_edition} § {p.chunk.section}
                     </strong>{" "}
                     — {p.chunk.title}{" "}
-                    <span style={{ color: "#888" }}>(score {p.score.toFixed(3)})</span>
+                    <span className="text-muted text-sm">(score {p.score.toFixed(3)})</span>
                   </button>
                 </li>
               ))}
@@ -85,25 +87,23 @@ export function CodeResearchPage() {
       </div>
 
       {drawer && (
-        <aside style={{ width: 380, border: "1px solid #ccc", borderRadius: 8, padding: 16, height: "fit-content" }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <h3 style={{ margin: 0 }}>
-              § {drawer.chunk.section}
-            </h3>
-            <button onClick={() => setDrawer(null)}>×</button>
+        <aside className="card" style={{ width: 380, flexShrink: 0 }}>
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <h3>§ {drawer.chunk.section}</h3>
+            <button className="btn btn-ghost btn-sm" onClick={() => setDrawer(null)}>×</button>
           </div>
-          <p style={{ color: "#666", fontSize: 13 }}>
+          <p className="text-muted text-sm">
             {drawer.chunk.code_family} {drawer.chunk.code_edition} · {drawer.chunk.jurisdiction} ·{" "}
             {drawer.chunk.authority} · status: {drawer.chunk.status}
             {drawer.chunk.effective_date ? ` · effective ${drawer.chunk.effective_date}` : ""}
           </p>
-          <p style={{ whiteSpace: "pre-wrap", fontSize: 14 }}>{drawer.chunk.content}</p>
+          <p className="text-sm" style={{ whiteSpace: "pre-wrap", marginTop: 8 }}>{drawer.chunk.content}</p>
           {drawer.chunk.references.length > 0 && (
-            <p style={{ fontSize: 13, color: "#666" }}>
+            <p className="text-muted text-sm" style={{ marginTop: 8 }}>
               References: {drawer.chunk.references.join(", ")}
             </p>
           )}
-          <p style={{ fontSize: 12, color: "#999" }}>doc: {drawer.chunk.document_id}</p>
+          <p className="text-muted" style={{ fontSize: 12, marginTop: 8 }}>doc: {drawer.chunk.document_id}</p>
         </aside>
       )}
     </div>

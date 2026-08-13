@@ -24,33 +24,35 @@ export function LoginPage() {
   }
 
   return (
-    <div style={{ maxWidth: 360, margin: "6rem auto", fontFamily: "sans-serif" }}>
-      <h1 style={{ fontSize: 22 }}>Architecture AI</h1>
-      <p style={{ color: "#666", fontSize: 14 }}>Sign in to continue.</p>
-      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 16 }}>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="username"
-          style={{ padding: 10 }}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          style={{ padding: 10 }}
-          required
-        />
-        <button type="submit" disabled={busy} style={{ padding: 10 }}>
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-        {error && <p style={{ color: "#b00020", fontSize: 14 }}>{error}</p>}
-      </form>
+    <div style={{ minHeight: "100svh", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div className="card" style={{ width: 340 }}>
+        <h1>Architecture AI</h1>
+        <p className="text-muted text-sm">Sign in to continue.</p>
+        <form onSubmit={handleSubmit} className="stack" style={{ marginTop: 16 }}>
+          <input
+            className="input"
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="username"
+            required
+          />
+          <input
+            className="input"
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+          {error && <p className="banner banner-danger">{error}</p>}
+        </form>
+      </div>
     </div>
   );
 }

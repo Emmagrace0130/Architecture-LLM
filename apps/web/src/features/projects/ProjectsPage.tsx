@@ -63,49 +63,51 @@ export function ProjectsPage() {
   }
 
   return (
-    <div style={{ maxWidth: 1000, margin: "1.5rem auto", padding: "0 16px", fontFamily: "sans-serif" }}>
-      <h1>Projects</h1>
-      {error && <p style={{ color: "red" }}>{error}</p>}
+    <div className="page">
+      <div className="page-header">
+        <h1>Projects</h1>
+      </div>
+      {error && <p className="banner banner-danger" style={{ marginBottom: 16 }}>{error}</p>}
 
-      <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginBottom: 16 }}>
-        <h3 style={{ marginTop: 0 }}>New project</h3>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-          <input placeholder="Project name" value={name} onChange={(e) => setName(e.target.value)} style={inp} />
-          <input placeholder="Building type" value={buildingType} onChange={(e) => setBuildingType(e.target.value)} style={inp} />
-          <input placeholder="Jurisdiction" value={jurisdiction} onChange={(e) => setJurisdiction(e.target.value)} style={inp} />
-          <input type="number" placeholder="Target area (sf)" value={targetArea} onChange={(e) => setTargetArea(Number(e.target.value))} style={inp} />
+      <section className="card">
+        <h3>New project</h3>
+        <div className="grid-2">
+          <input className="input" placeholder="Project name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input className="input" placeholder="Building type" value={buildingType} onChange={(e) => setBuildingType(e.target.value)} />
+          <input className="input" placeholder="Jurisdiction" value={jurisdiction} onChange={(e) => setJurisdiction(e.target.value)} />
+          <input className="input" type="number" placeholder="Target area (sf)" value={targetArea} onChange={(e) => setTargetArea(Number(e.target.value))} />
         </div>
-        <button onClick={handleCreate} style={{ marginTop: 12 }}>Create</button>
+        <button className="btn btn-primary" onClick={handleCreate} style={{ marginTop: 12 }}>Create</button>
       </section>
 
-      <section>
+      <section className="card">
         <h3>All projects ({projects.length})</h3>
-        {projects.length === 0 && <p style={{ color: "#888" }}>No projects yet.</p>}
-        <ul style={{ listStyle: "none", padding: 0 }}>
+        {projects.length === 0 && <p className="empty">No projects yet.</p>}
+        <ul className="list-plain">
           {projects.map((p) => (
-            <li key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: "1px solid #f0f0f0" }}>
+            <li key={p.id} className="row" style={{ padding: "10px 0", borderBottom: "1px solid var(--surface-muted)" }}>
               <div style={{ flex: 1 }}>
                 <strong>{p.name}</strong>{" "}
-                {activeProject?.id === p.id && <span style={{ color: "#137333", fontSize: 12 }}>● active</span>}
-                <div style={{ fontSize: 12, color: "#888" }}>
+                {activeProject?.id === p.id && <span className="badge badge-success">active</span>}
+                <div className="text-muted text-sm">
                   {p.building_type} · {p.jurisdiction} · {p.target_area_sf} sf
                 </div>
               </div>
-              <button onClick={() => setActiveProject(p)} disabled={activeProject?.id === p.id}>Set active</button>
-              <button onClick={() => handleOpen(p.id)}>Open</button>
-              <button onClick={() => handleDelete(p.id)} style={{ color: "#b00020" }}>Delete</button>
+              <button className="btn btn-sm" onClick={() => setActiveProject(p)} disabled={activeProject?.id === p.id}>Set active</button>
+              <button className="btn btn-sm" onClick={() => handleOpen(p.id)}>Open</button>
+              <button className="btn btn-sm btn-danger" onClick={() => handleDelete(p.id)}>Delete</button>
             </li>
           ))}
         </ul>
       </section>
 
       {detail && (
-        <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginTop: 16 }}>
-          <h3 style={{ marginTop: 0 }}>{detail.name} — saved artifacts ({detail.artifacts.length})</h3>
-          {detail.artifacts.length === 0 && <p style={{ color: "#888" }}>Nothing saved yet. Generate a plan in the Floor Plan tab with this project active.</p>}
-          <ul style={{ fontSize: 14 }}>
+        <section className="card">
+          <h3>{detail.name} — saved artifacts ({detail.artifacts.length})</h3>
+          {detail.artifacts.length === 0 && <p className="empty">Nothing saved yet. Generate a plan in the Floor Plan tab with this project active.</p>}
+          <ul className="list-plain text-sm">
             {detail.artifacts.map((a) => (
-              <li key={a.id}>
+              <li key={a.id} style={{ padding: "4px 0" }}>
                 <strong>{a.kind}</strong> — {new Date(a.created_at).toLocaleString()}
                 {a.note ? ` (${a.note})` : ""}
               </li>
@@ -116,5 +118,3 @@ export function ProjectsPage() {
     </div>
   );
 }
-
-const inp: React.CSSProperties = { padding: 6 };

@@ -28,28 +28,37 @@ export function ChatPage() {
   }
 
   return (
-    <div style={{ maxWidth: 640, margin: "2rem auto", fontFamily: "sans-serif" }}>
-      <h1>Architecture AI — Code Assistant (dev)</h1>
-      <div style={{ border: "1px solid #ccc", borderRadius: 8, padding: 16, minHeight: 300 }}>
+    <div className="page" style={{ maxWidth: 720 }}>
+      <h1>Chat</h1>
+      <div className="card stack" style={{ minHeight: 340 }}>
+        {messages.length === 0 && <p className="empty">Ask anything to get started.</p>}
         {messages.map((m, i) => (
-          <p key={i}>
-            <strong>{m.role}:</strong> {m.content}
-          </p>
+          <div
+            key={i}
+            style={{
+              alignSelf: m.role === "user" ? "flex-end" : "flex-start",
+              maxWidth: "80%",
+              background: m.role === "user" ? "var(--accent-bg)" : "var(--surface-muted)",
+              borderRadius: "var(--radius-md)",
+              padding: "8px 12px",
+            }}
+          >
+            <div className="text-muted text-sm" style={{ marginBottom: 2, textTransform: "capitalize" }}>{m.role}</div>
+            <div style={{ whiteSpace: "pre-wrap" }}>{m.content}</div>
+          </div>
         ))}
-        {loading && <p>
-          <em>thinking…</em>
-        </p>}
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        {loading && <p className="text-muted"><em>thinking…</em></p>}
+        {error && <p className="banner banner-danger">{error}</p>}
       </div>
-      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+      <div className="row" style={{ marginTop: 12 }}>
         <input
+          className="input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
           placeholder="Ask a code question…"
-          style={{ flex: 1, padding: 8 }}
         />
-        <button onClick={handleSend} disabled={loading}>
+        <button className="btn btn-primary" onClick={handleSend} disabled={loading}>
           Send
         </button>
       </div>
