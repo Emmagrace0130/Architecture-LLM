@@ -1,0 +1,72 @@
+DESIGN CONSTRAINTS — internal residential floor-plan design brief. Not a
+building code; prioritized rules, defaults, and heuristics for layout
+generation and scoring.
+
+1 Structure and Framing
+Exterior walls are framed at 2x6. Interior walls are framed at 2x4. All plans
+are drawn to scale.
+
+2 Doors and Egress
+Every plan requires at least one exterior exit door; typical placement is one
+at the front and one at the back. Entry doors are 36 inches wide. Interior
+doors are generally set 4 inches off an adjacent wall unless a different
+placement is required.
+
+3 Required Rooms
+Every plan must include a kitchen, a living room, and a laundry space.
+Bedrooms and bathrooms are included per user input. All other rooms are
+optional.
+
+4 Bedrooms
+Bedrooms are a minimum of 100 square feet. A 10 by 10 bedroom is considered
+small; a 12 by 12 bedroom is considered medium. Every bedroom includes a
+closet and an egress window. Bedroom doors are typically 2 feet 8 inches
+wide. Closets are a minimum of 2 feet deep by 2 feet 6 inches wide, and may
+be reach-in or walk-in.
+
+5 Bathrooms
+A full bathroom is a minimum of 90 inches by 5 feet, and includes a 30 inch
+vanity, a toilet, and a 30 inch tub or shower. Bathroom doors are typically 2
+feet 6 inches wide.
+
+6 Laundry
+Laundry may be a closet or a dedicated room, with stacked or side-by-side
+machines.
+
+7 Kitchen
+Kitchens require, at minimum, a 30 inch range, a 24 inch dishwasher, a 36
+inch sink base, and a 36 inch refrigerator. Layouts should favor the work
+triangle, a 24 inch counter depth, and 36 inches of clearance between
+counters and islands. Islands are about 36 inches deep and can include
+plumbing.
+
+8 Living and Dining
+The living room must be directly adjacent to the kitchen; an open-concept
+layout is preferred. A dedicated dining area is required unless there is
+adequate island or peninsula seating. Dining should be adjacent to the
+kitchen, whether open or separated.
+
+9 Circulation
+Hallways are a minimum of 36 inches wide, with 42 inches preferred. Long
+corridors should be minimized.
+
+10 Outdoor Access
+Primary balcony or deck access should come from a public space — the living
+room or kitchen. The primary bedroom should have its own access when there
+are multiple bedrooms.
+
+11 Mechanical
+A mechanical closet, if used, is a minimum of 2 feet 6 inches by 2 feet 6
+inches. Otherwise, mechanical equipment is located in the attic or as a
+packaged unit.
+
+12 Stairs
+Stair treads are typically 11 inches. The maximum riser height is 7 and
+three-quarter inches, based on the floor-to-floor height.
+
+13 Design Priorities and Layout Scoring
+Prioritize efficient circulation, functional adjacencies, grouped
+public/private zones, and furniture fit. Specialty rooms are included per
+user request. These constraints should be treated as prioritized rules —
+combining hard requirements, defaults, and heuristics — when scoring
+candidate layouts.

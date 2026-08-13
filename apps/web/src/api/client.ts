@@ -13,6 +13,8 @@ import type {
   ProjectCreate,
   ProjectDetail,
 } from "../types/project";
+import type { CheckoutSession, GeneratedPlan } from "../types/plan";
+import type { Conversation, ConversationTurn } from "../types/conversation";
 import { clearAuth, getToken } from "../stores/auth";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
@@ -133,4 +135,53 @@ export function sendChatQuery(messages: ChatMessage[]): Promise<ChatResponse> {
 
 export function fetchLlmHealth(): Promise<Record<string, unknown>> {
   return request("/healthz/llm", "GET");
+}
+
+// --- Generated plans (chat-to-plan + watermark unlock) ---
+
+export function generatePlan(prompt: string, projectId: string): Promise<GeneratedPlan> {
+  return postJson("/api/v1/plans", { prompt, project_id: projectId });
+}
+
+export function getPlan(planId: string, sessionId?: string): Promise<GeneratedPlan> {
+  const query = sessionId ? `?session_id=${encodeURIComponent(sessionId)}` : "";
+  return request(`/api/v1/plans/${planId}${query}`, "GET");
+}
+
+export function createCheckoutSession(planId: string): Promise<CheckoutSession> {
+  return postJson(`/api/v1/plans/${planId}/checkout`, {});
+}
+
+export function listPlans(): Promise<GeneratedPlan[]> {
+  return request("/api/v1/plans", "GET");
+}
+
+export async function downloadPlanPdf(planId: string): Promise<void> {
+  const token = getToken();
+  const res = await fetch(`${API_BASE_URL}/api/v1/plans/${planId}/pdf`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    throw new Error(`Download failed: ${res.status} ${await res.text()}`);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `baumhaus-plan-${planId.slice(0, 8)}.pdf`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// --- Conversational plan generation (multi-turn intake) ---
+
+export function postConversationMessage(
+  projectId: string,
+  message: string,
+): Promise<ConversationTurn> {
+  return postJson(`/api/v1/projects/${projectId}/conversation/messages`, { message });
+}
+
+export function getConversation(projectId: string): Promise<Conversation> {
+  return request(`/api/v1/projects/${projectId}/conversation`, "GET");
 }

@@ -72,6 +72,17 @@ class Settings(BaseSettings):
     auth_bootstrap_email: str | None = None
     auth_bootstrap_password: str | None = None
 
+    # --- Stripe (watermark-unlock paywall) ---
+    # Test-mode keys from https://dashboard.stripe.com/test/apikeys. Checkout
+    # is disabled (400) until stripe_secret_key is set.
+    stripe_secret_key: str | None = None
+    stripe_webhook_secret: str | None = None
+    stripe_price_usd_cents: int = 10000
+    stripe_success_url: str = (
+        "https://baumhaus.rubyrecon.com/?session_id={CHECKOUT_SESSION_ID}&plan_id={plan_id}"
+    )
+    stripe_cancel_url: str = "https://baumhaus.rubyrecon.com/"
+
 
 @lru_cache
 def get_settings() -> Settings:

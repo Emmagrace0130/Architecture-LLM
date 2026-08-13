@@ -10,9 +10,12 @@ from app.api.routes import (
     chat,
     code,
     compliance,
+    conversations,
     floorplan,
     health,
+    plans,
     projects,
+    stripe_webhook,
 )
 from app.core.config import get_settings
 from app.db.session import get_sessionmaker, init_db
@@ -44,9 +47,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Open: health checks and login.
+# Open: health checks, login, and the Stripe webhook (Stripe calls this
+# directly and authenticates via signature, not a user JWT).
 app.include_router(health.router)
 app.include_router(auth.router)
+app.include_router(stripe_webhook.router)
 
 # Everything else requires a valid token.
 protected = [Depends(require_user)]
@@ -56,3 +61,5 @@ app.include_router(admin.router, dependencies=protected)
 app.include_router(floorplan.router, dependencies=protected)
 app.include_router(compliance.router, dependencies=protected)
 app.include_router(projects.router, dependencies=protected)
+app.include_router(plans.router, dependencies=protected)
+app.include_router(conversations.router, dependencies=protected)

@@ -1,6 +1,10 @@
 # Web container: serves the built SPA and proxies the API on the same origin,
 # so the browser never makes a cross-origin request (no CORS needed) and there
-# is a single public entry point. The `api` name resolves on the compose network.
+# is a single public entry point. BACKEND_HOST is substituted by the nginx
+# image's envsubst-on-templates entrypoint (defaults to "api", the compose
+# service name); override it when the backend isn't reachable under that name,
+# e.g. a shared Docker network where "api"/"backend" are ambiguous aliases
+# used by other unrelated projects.
 server {
     listen 80;
     server_name _;
@@ -13,7 +17,7 @@ server {
 
     # API + health checks -> FastAPI backend.
     location /api/ {
-        proxy_pass http://api:8000;
+        proxy_pass http://${BACKEND_HOST}:8000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -22,7 +26,7 @@ server {
     }
 
     location /healthz {
-        proxy_pass http://api:8000;
+        proxy_pass http://${BACKEND_HOST}:8000;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_read_timeout 300s;

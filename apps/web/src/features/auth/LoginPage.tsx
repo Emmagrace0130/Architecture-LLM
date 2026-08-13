@@ -26,7 +26,7 @@ export function LoginPage() {
   return (
     <div style={{ minHeight: "100svh", display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div className="card" style={{ width: 340 }}>
-        <h1>Architecture AI</h1>
+        <h1>BAUMHAUS</h1>
         <p className="text-muted text-sm">Sign in to continue.</p>
         <form onSubmit={handleSubmit} className="stack" style={{ marginTop: 16 }}>
           <input

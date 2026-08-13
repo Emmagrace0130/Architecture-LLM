@@ -18,7 +18,13 @@ def _color(department: str | None) -> str:
     return _DEPARTMENT_COLORS.get(department.lower(), _DEFAULT_FILL)
 
 
-def render_svg(geometry: GeometryModel, *, scale: float = 6.0, pad: float = 20.0) -> str:
+def render_svg(
+    geometry: GeometryModel,
+    *,
+    scale: float = 6.0,
+    pad: float = 20.0,
+    watermark: str | None = None,
+) -> str:
     fx = [p[0] for p in geometry.footprint]
     fy = [p[1] for p in geometry.footprint]
     fw, fh = max(fx) - min(fx), max(fy) - min(fy)
@@ -65,8 +71,28 @@ def render_svg(geometry: GeometryModel, *, scale: float = 6.0, pad: float = 20.0
                 f'fill="#666" text-anchor="middle">{room.area_sf:.0f} sf</text>'
             )
 
+    if watermark:
+        parts.append(_watermark_overlay(watermark, width, height))
+
     parts.append("</svg>")
     return "".join(parts)
+
+
+def _watermark_overlay(text: str, width: float, height: float) -> str:
+    """Tile a translucent, rotated repeat of `text` across the canvas."""
+    esc = _escape(text)
+    step_x, step_y = 160, 120
+    tiles = []
+    for row in range(int(height // step_y) + 2):
+        for col in range(int(width // step_x) + 2):
+            x = col * step_x - step_x / 2
+            y = row * step_y
+            tiles.append(
+                f'<text x="{x:.0f}" y="{y:.0f}" font-size="22" fill="#999" '
+                f'fill-opacity="0.18" text-anchor="middle" '
+                f'transform="rotate(-30 {x:.0f} {y:.0f})">{esc}</text>'
+            )
+    return f'<g pointer-events="none">{"".join(tiles)}</g>'
 
 
 def _escape(text: str) -> str:
